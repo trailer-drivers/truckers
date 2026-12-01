@@ -16,7 +16,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 18p
 button.sec{background:var(--pri)}button.bad{background:#c0392b}button.ok{background:#1e8e3e}button.ghost{background:none;color:var(--mut);min-height:36px;padding:4px 8px;font-size:14px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd)}
-nav button{flex:1;background:none;color:var(--mut);border-radius:0;font-size:15px;padding:10px 2px}nav button.on{color:var(--acc)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;font-size:13px;padding:10px 2px}nav button.on{color:var(--acc)}
 .msg{padding:8px 12px;border-radius:12px;background:var(--bg);margin:6px 0;max-width:88%}.msg.me{background:var(--pri);color:#fff;margin-right:auto}
 .msg small{display:block;opacity:.7;font-size:13px}.tag{display:inline-block;font-size:14px;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--bd)}
 .mut{color:var(--mut);font-size:15px}#cb{max-height:48vh;overflow-y:auto}
@@ -47,7 +47,7 @@ const clean=s=>BAD.reduce((a,w)=>a.split(w).join("***"),s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const RT=r=>r==="owner"?"🚚 صاحب عربية":"🧑‍✈️ سائق";
-let me=null,prof=null,admin=false,tab="chat",room="عام",fc="",fq="",unsubs=[],D={msgs:[],offers:[],mine:[],pend:[],reps:[]},mode="in";
+let me=null,prof=null,admin=false,tab="chat",room="عام",fc="",fq="",unsubs=[],D={msgs:[],offers:[],mine:[],pend:[],reps:[],users:[],bans:[]},mode="in";
 
 onAuthStateChanged(auth,async u=>{
   unsubs.forEach(f=>f());unsubs=[];me=u;
@@ -58,12 +58,12 @@ onAuthStateChanged(auth,async u=>{
   sub(query(collection(db,"chat"),where("room","==",room),limit(80)),"msgs");
   sub(query(collection(db,"offers"),where("status","==","approved"),limit(100)),"offers");
   sub(query(collection(db,"offers"),where("uid","==",u.uid)),"mine");
-  if(admin){sub(query(collection(db,"offers"),where("status","==","pending")),"pend");sub(query(collection(db,"reports"),limit(50)),"reps")}
+  if(admin){sub(query(collection(db,"offers"),where("status","==","pending")),"pend");sub(query(collection(db,"reports"),limit(50)),"reps");sub(query(collection(db,"users"),limit(500)),"users");sub(query(collection(db,"bans"),limit(500)),"bans")}
   view();
 });
 
 function nav(){const t=[["chat","💬","الدردشة"],["offers","🛒","العروض"],["mine","📝","عروضي"]];
-  if(admin)t.push(["admin","🛡️","المراجعة ("+D.pend.length+")"]);
+  if(admin){t.push(["admin","🛡️","المراجعة ("+D.pend.length+")"]);t.push(["members","👥","الأعضاء ("+D.users.length+")"])}
   $("nav").innerHTML=me&&prof?t.map(([k,i,l])=>`<button data-k="${k}" class="${tab===k?"on":""}">${i}<br>${l}</button>`).join(""):"";
   $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.k;view()});
   $("hr").innerHTML=me?`<span id="out">خروج</span>`:"";if(me)$("out").onclick=()=>signOut(auth)}
@@ -72,7 +72,7 @@ function view(keep){
   nav();const a=$("app");
   if(!me){return authView(a)}
   if(!prof){return profView(a)}
-  const t=$("txt")?.value;a.innerHTML="";({chat:vChat,offers:vOffers,mine:vMine,admin:vAdmin})[tab](a);
+  const t=$("txt")?.value;a.innerHTML="";({chat:vChat,offers:vOffers,mine:vMine,admin:vAdmin,members:vMembers})[tab](a);
   if(t&&$("txt"))$("txt").value=t;const cb=$("cb");if(cb)cb.scrollTop=cb.scrollHeight}
 
 function authView(a){
@@ -88,7 +88,7 @@ function profView(a){
   <select id="rt"><option value="driver">🧑‍✈️ سائق</option><option value="owner">🚚 صاحب عربية / شركة</option></select>
   <button id="sv" class="sec" style="width:100%">حفظ</button></div>`;
   $("sv").onclick=async()=>{const name=clean($("nm").value.trim());if(!name)return;
-    const p={name,city:$("ct").value.trim(),role:$("rt").value};await setDoc(doc(db,"users",me.uid),p);prof=p;view()}}
+    const p={name,city:$("ct").value.trim(),role:$("rt").value,ts:Date.now()};await setDoc(doc(db,"users",me.uid),p);prof=p;view()}}
 
 function vChat(a){
   const ms=D.msgs.sort((x,y)=>x.ts-y.ts).map(m=>`<div class="msg ${m.uid===me.uid?"me":""}"><small>${esc(m.name)} • ${RT(m.rt)}</small>${esc(m.text)}</div>`).join("")||'<div class="mut">ابدأ الكلام 👋</div>';
@@ -103,7 +103,7 @@ function resub(){unsubs.forEach(f=>f());unsubs=[];
   sub(query(collection(db,"chat"),where("room","==",room),limit(80)),"msgs");
   sub(query(collection(db,"offers"),where("status","==","approved"),limit(100)),"offers");
   sub(query(collection(db,"offers"),where("uid","==",u.uid)),"mine");
-  if(admin){sub(query(collection(db,"offers"),where("status","==","pending")),"pend");sub(query(collection(db,"reports"),limit(50)),"reps")}}
+  if(admin){sub(query(collection(db,"offers"),where("status","==","pending")),"pend");sub(query(collection(db,"reports"),limit(50)),"reps");sub(query(collection(db,"users"),limit(500)),"users");sub(query(collection(db,"bans"),limit(500)),"bans")}}
 
 function vOffers(a){
   a.innerHTML=`<div class="card row"><select id="fc"><option value="">كل التصنيفات</option>${CATS.map(c=>`<option ${c===fc?"selected":""}>${c}</option>`).join("")}</select><input id="fq" placeholder="بحث" value="${esc(fq)}"></div><div id="ol"></div>`;
@@ -124,6 +124,14 @@ function vMine(a){
   $("go").onclick=async()=>{const g=i=>clean($(i).value.trim());const o={title:g("t"),desc:g("d"),cat:$("c").value,city:g("ci"),price:g("p"),phone:g("ph"),uid:me.uid,name:prof.name,rt:prof.role,ts:Date.now(),status:"pending",reason:""};
     if(!o.title||!o.phone||!o.city)return alert("اكتب العنوان والمدينة والرقم");
     try{await addDoc(collection(db,"offers"),o);tab="mine";view()}catch(e){alert("تعذر الإرسال")}}}
+
+function vMembers(a){
+  const bn=new Set(D.bans.map(b=>b.id));
+  const u=[...D.users].sort((x,y)=>(y.ts||0)-(x.ts||0));
+  const dr=u.filter(x=>x.role==="driver").length,ow=u.length-dr,nw=u.filter(x=>x.ts&&Date.now()-x.ts<864e5).length;
+  a.innerHTML=`<div class="card"><b>👥 إجمالي الأعضاء: ${u.length}</b><div class="mut">🧑‍✈️ سائقين ${dr} • 🚚 أصحاب عربيات ${ow}<br>🆕 جدد خلال 24 ساعة: ${nw}</div></div>`+
+  u.map(x=>`<div class="card"><b>${esc(x.name)}</b> <span class="tag">${RT(x.role)}</span>${bn.has(x.id)?' <span class="tag">🚫 محظور</span>':''}<div class="mut">📍 ${esc(x.city||"-")} • ${x.ts?new Date(x.ts).toLocaleDateString("ar-EG"):"تسجيل قديم"}</div>${x.id===me.uid?"":`<button class="${bn.has(x.id)?"ok":"bad"}" data-m="${x.id}" style="margin-top:6px;min-height:40px;padding:6px 14px">${bn.has(x.id)?"إلغاء الحظر":"حظر"}</button>`}</div>`).join("");
+  a.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{const id=b.dataset.m;try{if(bn.has(id))await deleteDoc(doc(db,"bans",id));else if(confirm("حظر العضو؟"))await setDoc(doc(db,"bans",id),{ts:Date.now()})}catch(e){alert("تعذر التنفيذ")}})}
 
 function vAdmin(a){
   a.innerHTML=(D.pend.length?"":'<div class="card mut">مفيش عروض منتظرة 🎉</div>')+D.pend.map(o=>`<div class="card" data-o="${o.id}"><b>${esc(o.title)}</b> <span class="tag">${esc(o.cat)}</span><div>${esc(o.desc)}</div>
