@@ -31,7 +31,7 @@ setTimeout(function(){showErr("المكتبات ما اتحملتش. غالبا�
 </script><nav id="nav"></nav>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup,signInWithRedirect} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,query,where,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ====== 1) الصق إعدادات مشروعك من Firebase هنا ====== */
@@ -85,7 +85,9 @@ function authView(a){
   <button id="go" class="sec" style="width:100%">${mode==="in"?"دخول":"إنشاء حساب"}</button>
   <p class="mut" id="er"></p><button class="ghost" id="sw">${mode==="in"?"مفيش عندي حساب":"عندي حساب"}</button></div>`;
   $("sw").onclick=()=>{mode=mode==="in"?"up":"in";view()};
-  const soc=async P=>{try{await signInWithPopup(auth,new P())}catch(e){$("er").textContent="خطأ: "+e.code}};
+  const soc=async P=>{const er=$("er");er.textContent="جاري فتح نافذة الدخول…";
+    try{await signInWithPopup(auth,new P())}catch(e){er.textContent="خطأ: "+(e.code||e.message);
+      if(["auth/popup-blocked","auth/cancelled-popup-request","auth/operation-not-supported-in-this-environment"].includes(e.code)){er.textContent="جاري التحويل لصفحة الدخول…";try{await signInWithRedirect(auth,new P())}catch(x){er.textContent="خطأ: "+(x.code||x.message)}}}};
   $("gg").onclick=()=>soc(GoogleAuthProvider);$("fb").onclick=()=>soc(FacebookAuthProvider);
   $("go").onclick=async()=>{try{const f=mode==="in"?signInWithEmailAndPassword:createUserWithEmailAndPassword;await f(auth,$("em").value.trim(),$("pw").value)}catch(e){$("er").textContent="خطأ: "+e.code}}}
 
