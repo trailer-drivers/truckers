@@ -78,7 +78,6 @@ function view(keep){
 function authView(a){
   a.innerHTML=`<div class="card"><b>${mode==="in"?"تسجيل الدخول":"حساب جديد"}</b>
   <button id="gg" style="width:100%;margin:10px 0 6px;background:#fff;color:#222;border:1px solid var(--bd)">🔵 الدخول بحساب جوجل</button>
-  <button id="fb" style="width:100%;margin-bottom:6px;background:#1877f2">🔷 الدخول بفيسبوك</button>
   ${/FBAN|FBAV|Instagram|; wv\)/i.test(navigator.userAgent)?'<p class="mut">⚠️ لو الدخول ما اشتغلش، افتح الرابط من Chrome (⋮ ← فتح في المتصفح).</p>':''}
   <p class="mut" style="text-align:center">— أو بالإيميل —</p>
   <input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="كلمة السر (6 حروف على الأقل)">
@@ -88,7 +87,7 @@ function authView(a){
   const soc=async P=>{const er=$("er");er.textContent="جاري فتح نافذة الدخول…";
     try{await signInWithPopup(auth,new P())}catch(e){er.textContent="خطأ: "+(e.code||e.message);
       if(["auth/popup-blocked","auth/cancelled-popup-request","auth/operation-not-supported-in-this-environment"].includes(e.code)){er.textContent="جاري التحويل لصفحة الدخول…";try{await signInWithRedirect(auth,new P())}catch(x){er.textContent="خطأ: "+(x.code||x.message)}}}};
-  $("gg").onclick=()=>soc(GoogleAuthProvider);$("fb").onclick=()=>soc(FacebookAuthProvider);
+  $("gg").onclick=()=>soc(GoogleAuthProvider);
   $("go").onclick=async()=>{try{const f=mode==="in"?signInWithEmailAndPassword:createUserWithEmailAndPassword;await f(auth,$("em").value.trim(),$("pw").value)}catch(e){$("er").textContent="خطأ: "+e.code}}}
 
 function profView(a){
