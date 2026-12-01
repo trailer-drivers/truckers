@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سواقين التريلات</title><meta name="theme-color" content="#14346b">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta property="og:title" content="سواقين التريلات"><meta property="og:description" content="مجتمع سائقي التريلات وأصحاب العربيات: دردشة وعروض وفرص شغل"><meta property="og:type" content="website">
+<meta property="og:title" content="سواقين التريلات"><meta property="og:description" content="مجتمع سائقي التريلات وأصحاب العربيات في مصر: دردشة وعروض وفرص شغل"><meta property="og:type" content="website">
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--tx:#14213d;--mut:#5b6784;--pri:#14346b;--acc:#f77f00;--bd:#d9dfec}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1526;--card:#16223d;--tx:#eef2fb;--mut:#9aa7c7;--pri:#4f7de0;--bd:#2a3a5f}}
@@ -41,7 +41,7 @@ const firebaseConfig={apiKey:"AIzaSyDECifkKZU3Egnbr3J534vYdtr8PTLDy1k",authDomai
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const CATS=["قطع غيار","إطارات","معدات","شحنة فاضية","فرصة شغل","خدمات","عربية للبيع","عربية للإيجار","مطلوب سائق","أخرى"];
-const ROOMS=["عام","السعودية","مصر","الخليج","شغل وشحنات","ورشة وأعطال"];
+const ROOMS=["عام","القاهرة والجيزة","الإسكندرية والدلتا","الصعيد","القناة وسيناء","شغل وشحنات","ورشة وأعطال"];
 const BAD=["كلب","حمار"]; // أضف كلمات المنع
 const clean=s=>BAD.reduce((a,w)=>a.split(w).join("***"),s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
