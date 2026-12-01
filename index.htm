@@ -31,7 +31,7 @@ setTimeout(function(){showErr("المكتبات ما اتحملتش. غالبا�
 </script><nav id="nav"></nav>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,query,where,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ====== 1) الصق إعدادات مشروعك من Firebase هنا ====== */
@@ -77,14 +77,20 @@ function view(keep){
 
 function authView(a){
   a.innerHTML=`<div class="card"><b>${mode==="in"?"تسجيل الدخول":"حساب جديد"}</b>
+  <button id="gg" style="width:100%;margin:10px 0 6px;background:#fff;color:#222;border:1px solid var(--bd)">🔵 الدخول بحساب جوجل</button>
+  <button id="fb" style="width:100%;margin-bottom:6px;background:#1877f2">🔷 الدخول بفيسبوك</button>
+  ${/FBAN|FBAV|Instagram|; wv\)/i.test(navigator.userAgent)?'<p class="mut">⚠️ لو الدخول ما اشتغلش، افتح الرابط من Chrome (⋮ ← فتح في المتصفح).</p>':''}
+  <p class="mut" style="text-align:center">— أو بالإيميل —</p>
   <input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="كلمة السر (6 حروف على الأقل)">
   <button id="go" class="sec" style="width:100%">${mode==="in"?"دخول":"إنشاء حساب"}</button>
   <p class="mut" id="er"></p><button class="ghost" id="sw">${mode==="in"?"مفيش عندي حساب":"عندي حساب"}</button></div>`;
   $("sw").onclick=()=>{mode=mode==="in"?"up":"in";view()};
+  const soc=async P=>{try{await signInWithPopup(auth,new P())}catch(e){$("er").textContent="خطأ: "+e.code}};
+  $("gg").onclick=()=>soc(GoogleAuthProvider);$("fb").onclick=()=>soc(FacebookAuthProvider);
   $("go").onclick=async()=>{try{const f=mode==="in"?signInWithEmailAndPassword:createUserWithEmailAndPassword;await f(auth,$("em").value.trim(),$("pw").value)}catch(e){$("er").textContent="خطأ: "+e.code}}}
 
 function profView(a){
-  a.innerHTML=`<div class="card"><b>أكمل بياناتك</b><input id="nm" placeholder="الاسم / اسم الشهرة"><input id="ct" placeholder="المدينة">
+  a.innerHTML=`<div class="card"><b>أكمل بياناتك</b><input id="nm" placeholder="الاسم / اسم الشهرة" value="${esc(me.displayName||"")}"><input id="ct" placeholder="المدينة">
   <select id="rt"><option value="driver">🧑‍✈️ سائق</option><option value="owner">🚚 صاحب عربية / شركة</option></select>
   <button id="sv" class="sec" style="width:100%">حفظ</button></div>`;
   $("sv").onclick=async()=>{const name=clean($("nm").value.trim());if(!name)return;
